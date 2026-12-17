@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>Toy Fort — a cozy maze-building tower defense</title>
+<meta name="description" content="Build a maze of toys and keep the dust bunnies away from Teddy, one cozy night at a time. Free in the browser, on phone and desktop.">
+<meta name="theme-color" content="#120c26">
+<meta property="og:title" content="Toy Fort">
+<meta property="og:description" content="Build a maze of toys and keep the dust bunnies away from Teddy, one cozy night at a time.">
+<meta property="og:image" content="assets/og.jpg">
+<link rel="icon" href="assets/favicon.png">
+<link rel="preload" href="assets/baloo2-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Baloo 2";src:url(assets/baloo2-latin.woff2) format("woff2");font-weight:400 800;font-display:swap}
+:root{
+  --night:#120c26; --deep:#1d1540; --plum:#2a1d52;
+  --amber:#ffb648; --honey:#ffd27a; --rose:#ff8f7a; --mint:#8fe0c0; --cream:#fff1dc; --muted:#c6bce3;
+  --radius:24px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:"Baloo 2",system-ui,sans-serif;background:var(--night);color:var(--cream);line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden;font-size:17px}
+body::before{content:"";position:fixed;inset:0;z-index:-5;pointer-events:none;background:
+  radial-gradient(1px 1px at 12% 18%,rgba(255,240,210,.55) 50%,transparent 51%),
+  radial-gradient(1px 1px at 72% 9%,rgba(255,240,210,.45) 50%,transparent 51%),
+  radial-gradient(1.5px 1.5px at 88% 34%,rgba(255,240,210,.4) 50%,transparent 51%),
+  radial-gradient(1px 1px at 33% 62%,rgba(255,240,210,.35) 50%,transparent 51%),
+  radial-gradient(1.5px 1.5px at 56% 84%,rgba(255,240,210,.35) 50%,transparent 51%),
+  radial-gradient(1px 1px at 6% 90%,rgba(255,240,210,.35) 50%,transparent 51%),
+  var(--night)}
+h1,h2,h3{line-height:1.08;font-weight:800;letter-spacing:.005em}
+a{color:inherit}
+img,video{display:block;max-width:100%}
+.wrap{width:min(1120px,92vw);margin:0 auto}
+
+/* ---------- hero ---------- */
+.hero{position:relative;min-height:100svh;display:grid;place-items:center;text-align:center;padding:2.5rem 0 5rem;isolation:isolate;overflow:hidden}
+.hero .bg{position:absolute;inset:0;z-index:-2;background:url(assets/hero_tall.webp) center 30%/cover no-repeat;animation:drift 30s ease-in-out infinite alternate}
+@keyframes drift{from{transform:scale(1.02)}to{transform:scale(1.09) translateY(-1%)}}
+.hero .veil{position:absolute;inset:0;z-index:-1;background:
+  radial-gradient(ellipse at 50% 42%, rgba(18,12,38,.1) 0%, rgba(18,12,38,.5) 55%, rgba(18,12,38,.9) 100%),
+  linear-gradient(to bottom, rgba(18,12,38,.4), rgba(18,12,38,.05) 35%, var(--night) 100%)}
+.hero .logo{width:min(560px,84vw);height:auto;margin:0 auto;filter:drop-shadow(0 18px 40px rgba(0,0,0,.6));animation:float 6s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0) rotate(-.4deg)}50%{transform:translateY(-9px) rotate(.4deg)}}
+.tag{font-weight:800;font-size:clamp(1.4rem,3.3vw,2.1rem);margin:1.4rem auto .5rem;max-width:30ch;text-shadow:0 2px 14px rgba(0,0,0,.7)}
+.sub{opacity:.93;max-width:46ch;margin:0 auto 1.8rem;font-size:clamp(1.02rem,1.6vw,1.2rem);text-shadow:0 1px 10px rgba(0,0,0,.7)}
+.cta{display:inline-flex;align-items:center;gap:.6rem;background:linear-gradient(180deg,#ffd57e,var(--amber));color:#3b1d00;font-weight:800;font-size:1.35rem;padding:.95rem 2.3rem .85rem;border-radius:999px;text-decoration:none;box-shadow:0 10px 30px rgba(255,182,72,.45),inset 0 -4px 0 rgba(120,50,0,.18),inset 0 2px 0 rgba(255,255,255,.5);transition:transform .18s cubic-bezier(.3,1.6,.5,1),box-shadow .18s}
+.cta:hover{transform:translateY(-3px) scale(1.03);box-shadow:0 16px 42px rgba(255,182,72,.6),inset 0 -4px 0 rgba(120,50,0,.18),inset 0 2px 0 rgba(255,255,255,.5)}
+.cta:active{transform:translateY(1px) scale(.98)}
+.cta svg{width:1.05em;height:1.05em;margin-top:-2px}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem;margin-top:1.5rem}
+.chip{font-size:.88rem;font-weight:700;letter-spacing:.02em;padding:.35rem .95rem .25rem;border-radius:999px;background:rgba(255,255,255,.11);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.scroll{position:absolute;bottom:1.3rem;left:50%;transform:translateX(-50%);font-size:.8rem;color:var(--muted);letter-spacing:.14em;text-transform:uppercase;text-decoration:none;animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,5px)}}
+@media(min-width:960px){
+  .hero{text-align:left;place-items:center start}
+  .hero .bg{background-image:url(assets/hero_wide.webp);background-position:70% 45%}
+  .hero .wrap{max-width:620px;margin-left:max(4vw,calc((100vw - 1120px)/2))}
+  .hero .logo{margin:0}
+  .tag,.sub{margin-left:0}
+  .chips{justify-content:flex-start}
+  .hero .veil{background:radial-gradient(ellipse at 22% 50%, rgba(18,12,38,.78) 0%, rgba(18,12,38,.42) 36%, rgba(18,12,38,0) 66%),linear-gradient(to bottom, rgba(18,12,38,.35), rgba(18,12,38,.05) 40%, var(--night) 100%)}
+}
+
+/* ---------- sections ---------- */
+section{padding:5.5rem 0}
+.kicker{color:var(--amber);font-weight:700;letter-spacing:.16em;text-transform:uppercase;font-size:.86rem;margin-bottom:.4rem}
+h2{font-size:clamp(2rem,4.2vw,3rem);margin-bottom:.6rem}
+.lead{color:var(--muted);max-width:62ch;font-size:1.08rem}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.8,.2,1)}
+.reveal.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.hero .bg,.hero .logo,.scroll{animation:none}}
+
+/* gameplay */
+.loop{margin-top:2.2rem;border-radius:var(--radius);overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.08);aspect-ratio:16/9;background:#000}
+.loop video{width:100%;height:100%;object-fit:cover}
+.screens{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem;margin-top:1.4rem}
+@media(min-width:800px){.screens{grid-template-columns:repeat(4,1fr);gap:1.2rem}}
+.screen{margin:0}
+.screen .dev{aspect-ratio:9/16;border-radius:30px;padding:8px;background:#0b0818;box-shadow:0 20px 50px rgba(0,0,0,.5),inset 0 0 0 2px rgba(255,255,255,.08)}
+.screen video,.screen img{width:100%;height:100%;object-fit:cover;border-radius:23px}
+.screen figcaption{font-size:.9rem;color:var(--muted);text-align:center;margin-top:.7rem;font-weight:600}
+
+/* steps */
+.steps{display:grid;gap:1.2rem;margin-top:2.2rem}
+@media(min-width:760px){.steps{grid-template-columns:repeat(3,1fr)}}
+.step{background:linear-gradient(165deg,rgba(255,255,255,.09),rgba(255,255,255,.025));border:1px solid rgba(255,255,255,.1);border-radius:var(--radius);overflow:hidden;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.step:hover{transform:translateY(-4px)}
+.step img{width:100%;aspect-ratio:4/5;object-fit:cover}
+.step .body{padding:1.2rem 1.5rem 1.6rem}
+.step .n{display:inline-grid;place-items:center;width:2.4rem;height:2.4rem;border-radius:50%;background:var(--amber);color:#3b1d00;font-weight:800;font-size:1.3rem;padding-top:.15rem;box-shadow:0 6px 18px rgba(255,182,72,.35)}
+.step h3{font-size:1.45rem;margin:.7rem 0 .3rem}
+.step p{color:var(--muted)}
+
+/* rooms */
+.house{margin-top:2.2rem;border-radius:var(--radius);overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.house img{width:100%;aspect-ratio:16/9;object-fit:cover}
+.rooms{display:grid;gap:1rem;margin-top:1.2rem;grid-template-columns:repeat(2,1fr)}
+@media(min-width:800px){.rooms{grid-template-columns:repeat(3,1fr)}}
+.room{border-radius:20px;display:flex;flex-direction:column;border:1px solid rgba(255,255,255,.12);position:relative;overflow:hidden;background:var(--bg)}
+.room img{width:100%;aspect-ratio:16/10;object-fit:cover;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.room:hover img{transform:scale(1.05)}
+.room .t{padding:.9rem 1.1rem 1.15rem;position:relative}
+.room .t::before{content:"";position:absolute;right:-30px;bottom:-50px;width:140px;height:140px;border-radius:50%;background:var(--glow);filter:blur(36px);opacity:.55;z-index:-0}
+.room .nights{font-size:.74rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--glow);position:relative}
+.room h3{font-size:1.3rem;position:relative}
+.room p{font-size:.92rem;color:rgba(255,241,220,.82);position:relative}
+.r-bed{--bg:#3a1f3c;--glow:#ffb0c8}.r-hall{--bg:#2a2450;--glow:#a8b4ff}.r-kit{--bg:#4a2b22;--glow:#ffc07a}
+.r-att{--bg:#2b2238;--glow:#ffe08a}.r-gar{--bg:#1f3a2c;--glow:#9cf0a8}.r-shop{--bg:#40243a;--glow:#ff9fb0}
+
+/* features */
+.features{display:grid;gap:1rem;margin-top:2.2rem}
+@media(min-width:760px){.features{grid-template-columns:repeat(2,1fr)}}
+.feat{display:flex;gap:1rem;align-items:flex-start;padding:1.15rem 1.3rem;border-radius:20px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09)}
+.feat .dot{flex:0 0 12px;width:12px;height:12px;border-radius:50%;background:var(--amber);margin-top:.5rem;box-shadow:0 0 14px var(--amber)}
+.feat strong{display:block;font-size:1.15rem;font-weight:700}
+.feat span{color:var(--muted);font-size:.98rem}
+
+/* dust */
+.dusts{display:grid;gap:1rem;margin-top:1.6rem;grid-template-columns:repeat(2,1fr)}
+@media(min-width:800px){.dusts{grid-template-columns:repeat(4,1fr)}}
+.dustc{padding:1rem 1.1rem;border-radius:18px;background:rgba(255,255,255,.04);border:1px dashed rgba(255,255,255,.16)}
+.dustc strong{display:block;font-size:1.05rem}
+.dustc span{font-size:.9rem;color:var(--muted)}
+
+/* cast */
+.cast{display:grid;gap:1rem;margin-top:2.2rem;grid-template-columns:repeat(2,1fr)}
+@media(min-width:800px){.cast{grid-template-columns:repeat(3,1fr)}}
+.who{display:flex;flex-direction:column;border-radius:var(--radius);overflow:hidden;background:#f2d3b4;color:#3a2412;box-shadow:0 18px 44px rgba(0,0,0,.45)}
+.who img{width:100%;aspect-ratio:13/18;object-fit:cover}
+.who div{flex:1;padding:.9rem 1.1rem 1.15rem;background:#fff1dc}
+.who h3{font-size:1.3rem}
+.who p{font-size:.94rem;color:#6d4a30}
+.who.wide{grid-column:1/-1}
+.who.wide img{aspect-ratio:auto}
+@media(min-width:800px){.who.wide{grid-column:1/-1;display:grid;grid-template-columns:2fr 1fr;align-items:stretch}.who.wide img{height:100%;object-fit:cover}.who.wide div{display:flex;flex-direction:column;justify-content:center;padding:1.5rem 1.8rem}}
+
+/* facts */
+.facts{margin-top:2.2rem;border-radius:var(--radius);overflow:hidden;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04)}
+.facts dl{display:grid;grid-template-columns:1fr}
+@media(min-width:760px){.facts dl{grid-template-columns:1fr 1fr}}
+.facts div{display:grid;grid-template-columns:118px 1fr;gap:.6rem;padding:.9rem 1.25rem;border-bottom:1px solid rgba(255,255,255,.08)}
+.facts dt{color:var(--amber);font-weight:700;font-size:.92rem;letter-spacing:.04em}
+.facts dd{font-size:.98rem}
+
+@media(max-width:799px){.loop{display:none}.screens{margin-top:2rem}.who.king{grid-column:1/-1;flex-direction:row}.who.king img{width:50%;aspect-ratio:auto;object-fit:cover}.who.king div{display:flex;flex-direction:column;justify-content:center}}
+/* final */
+.final{text-align:center;padding:4rem 0 4.5rem}
+.final .art{border-radius:var(--radius);overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.6);margin-bottom:2.4rem}
+.final .art img{width:100%;aspect-ratio:16/9;object-fit:cover}
+.final .sub{margin:0 auto 1.8rem}
+footer{padding:2rem 0 3rem;color:var(--muted);font-size:.9rem;text-align:center;border-top:1px solid rgba(255,255,255,.06)}
+footer p+p{margin-top:.3rem;opacity:.8}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="bg" role="img" aria-label="Teddy asleep behind a fort of toy blocks while the Dust King and his dust bunnies creep closer"></div>
+  <div class="veil"></div>
+  <div class="wrap">
+    <img class="logo" src="assets/logo.webp" alt="Toy Fort" width="1000" height="199">
+    <p class="tag">Build a maze of toys and keep the dust away from Teddy.</p>
+    <p class="sub">At night the dust creeps out from under the wardrobe, and only the toys can stop it. Lay the path, line it with toys, and keep Teddy's dream safe till morning.</p>
+    <a class="cta" href="play/"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg> Play in your browser</a>
+    <div class="chips">
+      <span class="chip">Free</span>
+      <span class="chip">Phone · tablet · desktop</span>
+      <span class="chip">18 nights</span>
+      <span class="chip">No download</span>
+    </div>
+  </div>
+  <a class="scroll" href="#look">Scroll</a>
+</header>
+
+<section id="look">
+  <div class="wrap reveal">
+    <p class="kicker">Real gameplay</p>
+    <h2>Build. Bonk. Breathe.</h2>
+    <p class="lead">Every picture and clip on this page comes from the game itself.</p>
+    <div class="loop"><video src="assets/loop.mp4" poster="assets/loop_poster.webp" autoplay muted loop playsinline preload="metadata" aria-label="Twenty seconds of play: building a maze in the bedroom, toys stopping the dust, then the garden"></video></div>
+    <div class="screens">
+      <figure class="screen"><div class="dev"><video src="assets/phone.mp4" poster="assets/phone_poster.webp" autoplay muted loop playsinline preload="metadata" aria-label="A night in the bedroom on a phone"></video></div><figcaption>Made for the phone in your hand.</figcaption></figure>
+      <figure class="screen"><div class="dev"><img src="assets/shot_kitchen_battle.webp" alt="The kitchen at night: blocks, jacks and drums along the path" loading="lazy"></div><figcaption>Kitchen: the midnight cake.</figcaption></figure>
+      <figure class="screen"><div class="dev"><img src="assets/shot_garden_title.webp" alt="Night 14 in the garden: Dandelions" loading="lazy"></div><figcaption>Every night brings a new kind of dust.</figcaption></figure>
+      <figure class="screen"><div class="dev"><img src="assets/shot_garden_battle.webp" alt="The garden: a long winding maze of toy blocks" loading="lazy"></div><figcaption>Garden: fireflies in a jar.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap reveal">
+    <p class="kicker">How it plays</p>
+    <h2>No road is given. You build it.</h2>
+    <div class="steps">
+      <div class="step"><img src="assets/step1.webp" alt="Toy blocks laid on the bedroom rug to make a winding path" loading="lazy"><div class="body"><div class="n">1</div><h3>Lay the maze</h3><p>Drop toy blocks to stretch the path. The longer the dust walks, the longer your toys get to work.</p></div></div>
+      <div class="step"><img src="assets/step2.webp" alt="Drums, jacks and spinning tops in action as a dust bunny arrives" loading="lazy"><div class="body"><div class="n">2</div><h3>Line it with toys</h3><p>Marbles bonk, tops spin, jacks pop, drums slow, torches warm. Tap a toy to upgrade it twice.</p></div></div>
+      <div class="step"><img src="assets/step3.webp" alt="Three prize cards: Marble Rain, Lullaby and Toy Hammer" loading="lazy"><div class="body"><div class="n">3</div><h3>Play prize cards</h3><p>After each wave pick a card for your bag. When a wave gets scary, a Lullaby or a Toy Hammer saves the night.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="rooms">
+  <div class="wrap reveal">
+    <p class="kicker">The house at night</p>
+    <h2>Six rooms. One sleepy Teddy.</h2>
+    <p class="lead">Every wave you stop adds something to Teddy's night: a dream, a block on the tower, a layer on the cake.</p>
+    <div class="rooms">
+      <div class="room r-bed"><img src="assets/room_bedroom.webp" alt="The bedroom at night: the rug, the wardrobe and Teddy's bed" loading="lazy"><div class="t"><span class="nights">Nights 1–3</span><h3>Bedroom</h3><p>Dust creeps out from under the wardrobe. Teddy dreams.</p></div></div>
+      <div class="room r-hall"><img src="assets/room_hallway.webp" alt="The hallway: a long runner and shoes everywhere" loading="lazy"><div class="t"><span class="nights">Nights 4–6</span><h3>Hallway</h3><p>Shoes everywhere, moths overhead. Teddy builds a tower.</p></div></div>
+      <div class="room r-kit"><img src="assets/room_kitchen.webp" alt="The kitchen: checked tiles and a warm stove" loading="lazy"><div class="t"><span class="nights">Nights 7–9</span><h3>Kitchen</h3><p>Lost socks and a midnight snack. Teddy bakes a cake.</p></div></div>
+      <div class="room r-att"><img src="assets/room_attic.webp" alt="The attic: old boxes and cobwebs under the roof" loading="lazy"><div class="t"><span class="nights">Nights 10–12</span><h3>Attic</h3><p>Old boxes, cobwebs, and the Dust King himself.</p></div></div>
+      <div class="room r-gar"><img src="assets/room_garden.webp" alt="The garden: grass, flower pots and stepping stones" loading="lazy"><div class="t"><span class="nights">Nights 13–15</span><h3>Garden</h3><p>Dandelion fluff and snail trails. Fireflies in a jar.</p></div></div>
+      <div class="room r-shop"><img src="assets/room_toyshop.webp" alt="The toy shop after closing time" loading="lazy"><div class="t"><span class="nights">Nights 16–18</span><h3>Toy Shop</h3><p>Clockwork dust and a tin drummer. Mend the wind-up bird.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="features">
+  <div class="wrap reveal">
+    <p class="kicker">Why players stay</p>
+    <h2>Cozy by design.</h2>
+    <div class="features">
+      <div class="feat"><div class="dot"></div><div><strong>A maze you shape yourself</strong><span>No fixed road. Every block changes the path, so every night plays your way.</span></div></div>
+      <div class="feat"><div class="dot"></div><div><strong>Eight toys, each with a job</strong><span>Block, Marble, Top, Jack, Drum, Torch, Pinwheel and Soldier. Every toy but the Block upgrades twice.</span></div></div>
+      <div class="feat"><div class="dot"></div><div><strong>Nine prize cards that grow</strong><span>Marble Rain, Box of Blocks, Button Magnet, Wind-up Key, Toy Hammer, Teddy Hug, Pillow Drop, Lullaby and Nightlight. Copies level them up.</span></div></div>
+      <div class="feat"><div class="dot"></div><div><strong>No timers, no energy, no pay-to-win</strong><span>Short nights you can finish in one sitting. Stop whenever you like; progress is saved.</span></div></div>
+      <div class="feat"><div class="dot"></div><div><strong>Soft to look at, soft to hear</strong><span>Felt toys, warm lamplight, gentle music and bell-like rewards. Nothing flashes, nothing shouts.</span></div></div>
+      <div class="feat"><div class="dot"></div><div><strong>One finger is enough</strong><span>Tap a toy, tap a square. Portrait on the phone, landscape on the desktop. Speed x1 or x2.</span></div></div>
+    </div>
+    <div class="dusts">
+      <div class="dustc"><strong>Moths</strong><span>Fly straight over your walls.</span></div>
+      <div class="dustc"><strong>Socks</strong><span>Shrug off marbles.</span></div>
+      <div class="dustc"><strong>Dandelion fluff</strong><span>Bursts into seeds.</span></div>
+      <div class="dustc"><strong>Clockwork dust</strong><span>Sprints, then stops to wind up. Hit it then!</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="cast">
+  <div class="wrap reveal">
+    <p class="kicker">The cast</p>
+    <h2>Meet the toys, and the dust.</h2>
+    <div class="cast">
+      <div class="who"><img src="assets/who_teddy.webp" alt="Teddy, a fuzzy brown teddy bear, waving" loading="lazy"><div><h3>Teddy</h3><p>Sleeps, dreams, bakes, counts stars. Needs you to keep the dust off.</p></div></div>
+      <div class="who"><img src="assets/who_rabbit.webp" alt="The felt rabbit with a blue bow and a patched tummy" loading="lazy"><div><h3>Rabbit</h3><p>The very first toy, lost somewhere under the dust. Someone should find him.</p></div></div>
+      <div class="who king"><img src="assets/who_king.webp" alt="The Dust King, a big grey fluff ball with button eyes and a paper crown" loading="lazy"><div><h3>The Dust King</h3><p>Old, grumpy and very dusty. He lives in the attic.</p></div></div>
+      <div class="who wide"><img src="assets/who_dust.webp" alt="The dust family: a dust bunny, a moth, a dust tornado, a sock and the Dust Mother with her babies" loading="lazy"><div><h3>The dust family</h3><p>Dust bunnies, moths, dust devils, lost socks, and the Dust Mother with her babies. Each kind walks the maze in its own way.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="facts">
+  <div class="wrap reveal">
+    <p class="kicker">Fact sheet</p>
+    <h2>For publishers and press.</h2>
+    <div class="facts"><dl>
+      <div><dt>Title</dt><dd>Toy Fort</dd></div>
+      <div><dt>Developer</dt><dd>Mainmast Media, Barcelona (independent)</dd></div>
+      <div><dt>Genre</dt><dd>Cozy maze-building tower defense</dd></div>
+      <div><dt>Platforms</dt><dd>Web browser: phone, tablet, desktop; portrait and landscape</dd></div>
+      <div><dt>Release</dt><dd>Winter 2026, web portals</dd></div>
+      <div><dt>Price</dt><dd>Free. No purchases, no timers, no energy</dd></div>
+      <div><dt>Content</dt><dd>18 nights in 6 rooms, 8 toys, 9 prize cards, a boss in the attic</dd></div>
+      <div><dt>Session</dt><dd>A few minutes a night; 5 to 11 waves each</dd></div>
+      <div><dt>Size</dt><dd>About 8 MB in all, 150 files</dd></div>
+      <div><dt>Engine</dt><dd>Three.js, plain JavaScript</dd></div>
+      <div><dt>Controls</dt><dd>Tap or click only; no keyboard needed</dd></div>
+      <div><dt>Saves</dt><dd>Local, no account. No chat, no outgoing links</dd></div>
+    </dl></div>
+  </div>
+</section>
+
+<section class="final">
+  <div class="wrap reveal">
+    <div class="art"><img src="assets/cast.webp" alt="Teddy, the Rabbit and the toys facing the Dust King and his dust bunnies" loading="lazy"></div>
+    <h2>Teddy is asleep. The dust is coming.</h2>
+    <p class="sub">Nothing to install. Works on the phone in your hand.</p>
+    <a class="cta" href="play/"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg> Play now</a>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p>© 2026 Mainmast Media · <a href="https://mainmastmedia.com">mainmastmedia.com</a></p>
+    <p>Private preview for publishers. Please don't share the link.</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var els=document.querySelectorAll('.reveal');
+  if(!('IntersectionObserver' in window)){els.forEach(function(e){e.classList.add('in')});return}
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{rootMargin:'0px 0px -8% 0px'});
+  els.forEach(function(e){io.observe(e)});
+})();
+</script>
+</body>
+</html>
