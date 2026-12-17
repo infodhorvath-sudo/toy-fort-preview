@@ -100,8 +100,18 @@ h2{font-size:clamp(2rem,4.2vw,3rem);margin-bottom:.6rem}
 .rooms{display:grid;gap:1rem;margin-top:1.2rem;grid-template-columns:repeat(2,1fr)}
 @media(min-width:800px){.rooms{grid-template-columns:repeat(3,1fr)}}
 .room{border-radius:20px;display:flex;flex-direction:column;border:1px solid rgba(255,255,255,.12);position:relative;overflow:hidden;background:var(--bg)}
-.room img{width:100%;aspect-ratio:16/10;object-fit:cover;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
-.room:hover img{transform:scale(1.05)}
+.room .pic{position:relative;aspect-ratio:16/10;overflow:hidden}
+.room .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .7s cubic-bezier(.2,.8,.2,1),opacity .55s ease}
+.room .pic .board{opacity:0;transform:scale(1.08)}
+.room{cursor:pointer;outline:none}
+.room:hover .pic img,.room:focus-visible .pic img{transform:scale(1.04)}
+.room:hover .pic .board,.room:focus-visible .pic .board,.room.on .pic .board{opacity:1;transform:scale(1)}
+.room.on .pic img:not(.board){transform:scale(1.04)}
+.room .chip{position:absolute;left:.7rem;bottom:.7rem;z-index:2;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:.28rem .6rem .22rem;border-radius:99px;background:rgba(20,12,34,.72);color:#ffe6b8;border:1px solid rgba(255,230,184,.25);backdrop-filter:blur(4px)}
+.room .chip b{font-weight:700}.room .chip .g{display:none}
+.room:hover .chip .p,.room:focus-visible .chip .p,.room.on .chip .p{display:none}
+.room:hover .chip .g,.room:focus-visible .chip .g,.room.on .chip .g{display:inline}
+.room:focus-visible{box-shadow:0 0 0 3px var(--amber)}
 .room .t{padding:.9rem 1.1rem 1.15rem;position:relative}
 .room .t::before{content:"";position:absolute;right:-30px;bottom:-50px;width:140px;height:140px;border-radius:50%;background:var(--glow);filter:blur(36px);opacity:.55;z-index:-0}
 .room .nights{font-size:.74rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--glow);position:relative}
@@ -183,9 +193,9 @@ footer p+p{margin-top:.3rem;opacity:.8}
     <div class="loop"><video src="assets/loop.mp4" poster="assets/loop_poster.webp" autoplay muted loop playsinline preload="metadata" aria-label="Twenty seconds of play: building a maze in the bedroom, toys stopping the dust, then the garden"></video></div>
     <div class="screens">
       <figure class="screen"><div class="dev"><video src="assets/phone.mp4" poster="assets/phone_poster.webp" autoplay muted loop playsinline preload="metadata" aria-label="A night in the bedroom on a phone"></video></div><figcaption>Made for the phone in your hand.</figcaption></figure>
-      <figure class="screen"><div class="dev"><img src="assets/shot_kitchen_battle.webp" alt="The kitchen at night: blocks, jacks and drums along the path" loading="lazy"></div><figcaption>Kitchen: the midnight cake.</figcaption></figure>
-      <figure class="screen"><div class="dev"><img src="assets/shot_garden_title.webp" alt="Night 14 in the garden: Dandelions" loading="lazy"></div><figcaption>Every night brings a new kind of dust.</figcaption></figure>
-      <figure class="screen"><div class="dev"><img src="assets/shot_garden_battle.webp" alt="The garden: a long winding maze of toy blocks" loading="lazy"></div><figcaption>Garden: fireflies in a jar.</figcaption></figure>
+      <figure class="screen"><div class="dev"><video src="assets/phone_turn.mp4" poster="assets/phone_turn.webp" autoplay muted loop playsinline preload="metadata" aria-label="Two fingers turn the whole kitchen board in 3D"></video></div><figcaption>Twist two fingers: the room turns in 3D.</figcaption></figure>
+      <figure class="screen"><div class="dev"><video src="assets/phone_map.mp4" poster="assets/phone_map.webp" autoplay muted loop playsinline preload="metadata" aria-label="The house map: Teddy hops from the bedroom to the hall, the kitchen and the attic"></video></div><figcaption>Teddy hops from room to room.</figcaption></figure>
+      <figure class="screen"><div class="dev"><video src="assets/phone_cards.mp4" poster="assets/phone_cards.webp" autoplay muted loop playsinline preload="metadata" aria-label="A prize card is picked blind and opens: Nightlight, legendary"></video></div><figcaption>Win a wave, pick a prize blind.</figcaption></figure>
     </div>
   </div>
 </section>
@@ -197,7 +207,7 @@ footer p+p{margin-top:.3rem;opacity:.8}
     <div class="steps">
       <div class="step"><img src="assets/step1.webp" alt="Toy blocks laid on the bedroom rug to make a winding path" loading="lazy"><div class="body"><div class="n">1</div><h3>Lay the maze</h3><p>Drop toy blocks to stretch the path. The longer the dust walks, the longer your toys get to work.</p></div></div>
       <div class="step"><img src="assets/step2.webp" alt="Drums, jacks and spinning tops in action as a dust bunny arrives" loading="lazy"><div class="body"><div class="n">2</div><h3>Line it with toys</h3><p>Marbles bonk, tops spin, jacks pop, drums slow, torches warm. Tap a toy to upgrade it twice.</p></div></div>
-      <div class="step"><img src="assets/step3.webp" alt="Three prize cards: Marble Rain, Lullaby and Toy Hammer" loading="lazy"><div class="body"><div class="n">3</div><h3>Play prize cards</h3><p>After each wave pick a card for your bag. When a wave gets scary, a Lullaby or a Toy Hammer saves the night.</p></div></div>
+      <div class="step"><img src="assets/step3.webp" alt="Three prize cards: Lullaby, Nightlight and Marble Rain" loading="lazy"><div class="body"><div class="n">3</div><h3>Play prize cards</h3><p>After each wave pick a card for your bag. When a wave gets scary, a Lullaby or a Toy Hammer saves the night.</p></div></div>
     </div>
   </div>
 </section>
@@ -208,12 +218,12 @@ footer p+p{margin-top:.3rem;opacity:.8}
     <h2>Six rooms. One sleepy Teddy.</h2>
     <p class="lead">Every wave you stop adds something to Teddy's night: a dream, a block on the tower, a layer on the cake.</p>
     <div class="rooms">
-      <div class="room r-bed"><img src="assets/room_bedroom.webp" alt="The bedroom at night: the rug, the wardrobe and Teddy's bed" loading="lazy"><div class="t"><span class="nights">Nights 1–3</span><h3>Bedroom</h3><p>Dust creeps out from under the wardrobe. Teddy dreams.</p></div></div>
-      <div class="room r-hall"><img src="assets/room_hallway.webp" alt="The hallway: a long runner and shoes everywhere" loading="lazy"><div class="t"><span class="nights">Nights 4–6</span><h3>Hallway</h3><p>Shoes everywhere, moths overhead. Teddy builds a tower.</p></div></div>
-      <div class="room r-kit"><img src="assets/room_kitchen.webp" alt="The kitchen: checked tiles and a warm stove" loading="lazy"><div class="t"><span class="nights">Nights 7–9</span><h3>Kitchen</h3><p>Lost socks and a midnight snack. Teddy bakes a cake.</p></div></div>
-      <div class="room r-att"><img src="assets/room_attic.webp" alt="The attic: old boxes and cobwebs under the roof" loading="lazy"><div class="t"><span class="nights">Nights 10–12</span><h3>Attic</h3><p>Old boxes, cobwebs, and the Dust King himself.</p></div></div>
-      <div class="room r-gar"><img src="assets/room_garden.webp" alt="The garden: grass, flower pots and stepping stones" loading="lazy"><div class="t"><span class="nights">Nights 13–15</span><h3>Garden</h3><p>Dandelion fluff and snail trails. Fireflies in a jar.</p></div></div>
-      <div class="room r-shop"><img src="assets/room_toyshop.webp" alt="The toy shop after closing time" loading="lazy"><div class="t"><span class="nights">Nights 16–18</span><h3>Toy Shop</h3><p>Clockwork dust and a tin drummer. Mend the wind-up bird.</p></div></div>
+      <div tabindex="0" class="room r-bed"><div class="pic"><img src="assets/room_bedroom.webp" alt="The bedroom at night: the rug, the wardrobe and Teddy's bed" loading="lazy"><img class="board" src="assets/room_bedroom_board.webp" alt="" loading="lazy"><span class="chip" aria-hidden="true"><b class="p">See it in play</b><b class="g">In the game</b></span></div><div class="t"><span class="nights">Nights 1–3</span><h3>Bedroom</h3><p>Dust creeps out from under the wardrobe. Teddy dreams.</p></div></div>
+      <div tabindex="0" class="room r-hall"><div class="pic"><img src="assets/room_hallway.webp" alt="The hallway: a long runner and shoes everywhere" loading="lazy"><img class="board" src="assets/room_hallway_board.webp" alt="" loading="lazy"><span class="chip" aria-hidden="true"><b class="p">See it in play</b><b class="g">In the game</b></span></div><div class="t"><span class="nights">Nights 4–6</span><h3>Hallway</h3><p>Shoes everywhere, moths overhead. Teddy builds a tower.</p></div></div>
+      <div tabindex="0" class="room r-kit"><div class="pic"><img src="assets/room_kitchen.webp" alt="The kitchen: checked tiles and a warm stove" loading="lazy"><img class="board" src="assets/room_kitchen_board.webp" alt="" loading="lazy"><span class="chip" aria-hidden="true"><b class="p">See it in play</b><b class="g">In the game</b></span></div><div class="t"><span class="nights">Nights 7–9</span><h3>Kitchen</h3><p>Lost socks and a midnight snack. Teddy bakes a cake.</p></div></div>
+      <div tabindex="0" class="room r-att"><div class="pic"><img src="assets/room_attic.webp" alt="The attic: old boxes and cobwebs under the roof" loading="lazy"><img class="board" src="assets/room_attic_board.webp" alt="" loading="lazy"><span class="chip" aria-hidden="true"><b class="p">See it in play</b><b class="g">In the game</b></span></div><div class="t"><span class="nights">Nights 10–12</span><h3>Attic</h3><p>Old boxes, cobwebs, and the Dust King himself.</p></div></div>
+      <div tabindex="0" class="room r-gar"><div class="pic"><img src="assets/room_garden.webp" alt="The garden: grass, flower pots and stepping stones" loading="lazy"><img class="board" src="assets/room_garden_board.webp" alt="" loading="lazy"><span class="chip" aria-hidden="true"><b class="p">See it in play</b><b class="g">In the game</b></span></div><div class="t"><span class="nights">Nights 13–15</span><h3>Garden</h3><p>Dandelion fluff and snail trails. Fireflies in a jar.</p></div></div>
+      <div tabindex="0" class="room r-shop"><div class="pic"><img src="assets/room_toyshop.webp" alt="The toy shop after closing time" loading="lazy"><img class="board" src="assets/room_toyshop_board.webp" alt="" loading="lazy"><span class="chip" aria-hidden="true"><b class="p">See it in play</b><b class="g">In the game</b></span></div><div class="t"><span class="nights">Nights 16–18</span><h3>Toy Shop</h3><p>Clockwork dust and a tin drummer. Mend the wind-up bird.</p></div></div>
     </div>
   </div>
 </section>
@@ -297,5 +307,6 @@ footer p+p{margin-top:.3rem;opacity:.8}
   els.forEach(function(e){io.observe(e)});
 })();
 </script>
+<script>document.querySelectorAll(".room").forEach(r=>r.addEventListener("pointerup",e=>{if(e.pointerType==="mouse")return;const on=!r.classList.contains("on");document.querySelectorAll(".room.on").forEach(o=>o.classList.remove("on"));if(on)r.classList.add("on");}));</script>
 </body>
 </html>
